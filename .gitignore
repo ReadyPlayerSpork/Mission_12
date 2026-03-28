@@ -1,0 +1,71 @@
+# =============================================================================
+# OS and editors
+# =============================================================================
+.DS_Store
+.DS_Store?
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# Frontend (Vite / React / Node)
+# =============================================================================
+Frontend/node_modules/
+Frontend/dist/
+Frontend/dist-ssr/
+Frontend/*.local
+
+# Env files with secrets or local overrides (keep .env.example)
+Frontend/.env
+Frontend/.env.local
+Frontend/.env.*.local
+
+# Logs and debug
+Frontend/logs/
+Frontend/npm-debug.log*
+Frontend/yarn-debug.log*
+Frontend/yarn-error.log*
+Frontend/pnpm-debug.log*
+
+# =============================================================================
+# Backend (.NET)
+# =============================================================================
+Backend/**/bin/
+Backend/**/obj/
+Backend/**/out/
+Backend/**/publish/
+
+# User-specific and IDE
+Backend/**/*.user
+Backend/**/*.userosscache
+Backend/**/*.sln.docstates
+Backend/**/.vs/
+Backend/**/.idea/
+Backend/**/.vscode/
+
+# NuGet
+Backend/**/*.nupkg
+Backend/**/packages/
+Backend/**/.nuget/
+
+# Build and test results
+Backend/**/TestResults/
+Backend/**/[Dd]ebug/
+Backend/**/[Rr]elease/
+
+# =============================================================================
+# Database (optional: remove if you want to commit the SQLite file)
+# =============================================================================
+Backend/**/*.sqlite
+Backend/**/*.sqlite3
+Backend/**/*.db
+
+# =============================================================================
+# Misc
+# =============================================================================
+*.log
+.env
+.env.local
+instructions.md
+video_transcripts.md
