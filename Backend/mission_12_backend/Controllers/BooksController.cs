@@ -18,12 +18,14 @@ public class BooksController : ControllerBase
 
     /// <summary>
     /// Paginated book list. Default: 5 per page, sorted by title ascending.
+    /// Optional <paramref name="category" /> values (repeat query key) filter to books in any of those categories (OR). Empty or omitted = no category filter.
     /// </summary>
     [HttpGet]
     public async Task<ActionResult<BooksPageResponse>> GetBooks(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 5,
         [FromQuery] string titleSort = "asc",
+        [FromQuery] string[]? category = null,
         CancellationToken cancellationToken = default)
     {
         if (page < 1)
@@ -36,10 +38,25 @@ public class BooksController : ControllerBase
             pageSize = 5;
         }
 
+        // Build IQueryable first; filter and sort before materializing.
+        IQueryable<Book> query = _db.Books;
+        if (category is { Length: > 0 })
+        {
+            var names = category
+                .Where(c => !string.IsNullOrWhiteSpace(c))
+                .Select(c => c.Trim())
+                .Distinct()
+                .ToList();
+            if (names.Count > 0)
+            {
+                query = query.Where(b => names.Contains(b.Category));
+            }
+        }
+
         var descending = string.Equals(titleSort, "desc", StringComparison.OrdinalIgnoreCase);
         var ordered = descending
-            ? _db.Books.OrderByDescending(b => b.Title)
-            : _db.Books.OrderBy(b => b.Title);
+            ? query.OrderByDescending(b => b.Title)
+            : query.OrderBy(b => b.Title);
 
         var totalCount = await ordered.CountAsync(cancellationToken);
         var books = await ordered
@@ -54,6 +71,21 @@ public class BooksController : ControllerBase
             PageSize = pageSize,
             Books = books
         });
+    }
+
+    /// <summary>
+    /// Distinct category names for filters (checkboxes), ordered alphabetically.
+    /// </summary>
+    [HttpGet("categories")]
+    public async Task<ActionResult<List<string>>> GetCategories(CancellationToken cancellationToken = default)
+    {
+        var categories = await _db.Books
+            .Select(b => b.Category)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToListAsync(cancellationToken);
+
+        return Ok(categories);
     }
 }
 

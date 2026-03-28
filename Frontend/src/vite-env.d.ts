@@ -11,9 +11,9 @@
 
 interface ImportMetaEnv {
   /** Backend API base URL (no trailing slash). Used by api/books.ts. */
-  readonly VITE_API_URL?: string
+  readonly VITE_API_URL?: string;
 }
 
 interface ImportMeta {
-  readonly env: ImportMetaEnv
+  readonly env: ImportMetaEnv;
 }
