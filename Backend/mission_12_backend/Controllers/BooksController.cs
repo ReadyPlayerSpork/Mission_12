@@ -87,6 +87,57 @@ public class BooksController : ControllerBase
 
         return Ok(categories);
     }
+
+    /// <summary>
+    /// Create a new book. BookID is assigned by the database.
+    /// </summary>
+    [HttpPost]
+    public async Task<ActionResult<Book>> CreateBook([FromBody] Book book, CancellationToken cancellationToken = default)
+    {
+        book.BookID = 0; // ensure EF assigns the key
+        _db.Books.Add(book);
+        await _db.SaveChangesAsync(cancellationToken);
+        return CreatedAtAction(nameof(GetBooks), new { }, book);
+    }
+
+    /// <summary>
+    /// Update an existing book by ID.
+    /// </summary>
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateBook(int id, [FromBody] Book book, CancellationToken cancellationToken = default)
+    {
+        if (id != book.BookID)
+        {
+            return BadRequest("ID in URL does not match body.");
+        }
+
+        var exists = await _db.Books.AnyAsync(b => b.BookID == id, cancellationToken);
+        if (!exists)
+        {
+            return NotFound();
+        }
+
+        _db.Entry(book).State = EntityState.Modified;
+        await _db.SaveChangesAsync(cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Delete a book by ID.
+    /// </summary>
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteBook(int id, CancellationToken cancellationToken = default)
+    {
+        var book = await _db.Books.FindAsync([id], cancellationToken);
+        if (book is null)
+        {
+            return NotFound();
+        }
+
+        _db.Books.Remove(book);
+        await _db.SaveChangesAsync(cancellationToken);
+        return NoContent();
+    }
 }
 
 public class BooksPageResponse

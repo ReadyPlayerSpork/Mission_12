@@ -2,6 +2,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { BookListPage } from './pages/BookListPage';
 import { CartPage } from './pages/CartPage';
+import { AdminBooksPage } from './pages/AdminBooksPage';
 
 /** Root component: CartProvider gives every route access to the shared cart context. */
 function App() {
@@ -20,6 +21,9 @@ function App() {
               <Link className="nav-link focus-ring" to="/cart">
                 Cart
               </Link>
+              <Link className="nav-link focus-ring" to="/adminbooks">
+                Admin
+              </Link>
             </div>
           </div>
         </nav>
@@ -28,6 +32,7 @@ function App() {
           <Routes>
             <Route path="/" element={<BookListPage />} />
             <Route path="/cart" element={<CartPage />} />
+            <Route path="/adminbooks" element={<AdminBooksPage />} />
           </Routes>
         </main>
       </BrowserRouter>

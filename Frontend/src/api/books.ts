@@ -1,4 +1,4 @@
-import type { BooksPage } from '../types/book';
+import type { Book, BooksPage } from '../types/book';
 
 function apiBaseUrl(): string {
   const fromEnv = import.meta.env.VITE_API_URL as string | undefined;
@@ -44,4 +44,42 @@ export async function fetchBookCategories(): Promise<string[]> {
     throw new Error(text || `Request failed (${res.status})`);
   }
   return res.json() as Promise<string[]>;
+}
+
+/** Create a new book. Returns the created book with its assigned BookID. */
+export async function createBook(book: Omit<Book, 'bookID'>): Promise<Book> {
+  const res = await fetch(`${apiBaseUrl()}/Books`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(book),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Request failed (${res.status})`);
+  }
+  return res.json() as Promise<Book>;
+}
+
+/** Update an existing book by ID. */
+export async function updateBook(book: Book): Promise<void> {
+  const res = await fetch(`${apiBaseUrl()}/Books/${book.bookID}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(book),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Request failed (${res.status})`);
+  }
+}
+
+/** Delete a book by ID. */
+export async function deleteBook(bookID: number): Promise<void> {
+  const res = await fetch(`${apiBaseUrl()}/Books/${bookID}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Request failed (${res.status})`);
+  }
 }
