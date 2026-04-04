@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Book } from '../types/book';
 import {
   fetchBooksPage,
@@ -6,6 +6,9 @@ import {
   updateBook,
   deleteBook,
 } from '../api/books';
+
+/** Same options as the public catalog so admin paging feels familiar. */
+const PAGE_SIZE_OPTIONS = [5, 10, 15, 25, 50] as const;
 
 const EMPTY_FORM = {
   title: '',
@@ -49,6 +52,10 @@ function formToBook(form: FormState, bookID = 0): Book {
 
 export function AdminBooksPage() {
   const [books, setBooks] = useState<Book[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(5);
+  const [titleSort, setTitleSort] = useState<'asc' | 'desc'>('asc');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -59,27 +66,42 @@ export function AdminBooksPage() {
   const [addMode, setAddMode] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
-  async function loadBooks() {
+  const loadBooks = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      // Fetch up to 500 books for the admin view
       const data = await fetchBooksPage({
-        page: 1,
-        pageSize: 500,
-        titleSort: 'asc',
+        page,
+        pageSize,
+        titleSort,
       });
       setBooks(data.books);
+      setTotalCount(data.totalCount);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load books');
+      setBooks([]);
+      setTotalCount(0);
     } finally {
       setLoading(false);
     }
-  }
+  }, [page, pageSize, titleSort]);
 
   useEffect(() => {
     void loadBooks();
-  }, []);
+  }, [loadBooks]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
+
+  const handlePageSizeChange = (n: number) => {
+    setPageSize(n);
+    setPage(1);
+  };
 
   function startAdd() {
     setAddMode(true);
@@ -277,7 +299,11 @@ export function AdminBooksPage() {
                   className="btn btn-success focus-ring"
                   disabled={submitting}
                 >
-                  {submitting ? 'Saving…' : editingId === null ? 'Add book' : 'Save changes'}
+                  {submitting
+                    ? 'Saving…'
+                    : editingId === null
+                      ? 'Add book'
+                      : 'Save changes'}
                 </button>
                 <button
                   type="button"
@@ -299,6 +325,50 @@ export function AdminBooksPage() {
         </div>
       )}
 
+      <div className="row g-3 align-items-end mb-3">
+        <div className="col-sm-auto">
+          <label htmlFor="admin-books-pageSize" className="form-label mb-0">
+            Books per page
+          </label>
+          <select
+            id="admin-books-pageSize"
+            className="form-select"
+            value={pageSize}
+            onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+            aria-label="Admin results per page"
+          >
+            {PAGE_SIZE_OPTIONS.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="col-sm-auto">
+          <span className="form-label d-block mb-0">Sort by title</span>
+          <div
+            className="btn-group"
+            role="group"
+            aria-label="Admin title sort order"
+          >
+            <button
+              type="button"
+              className={`btn btn-outline-primary focus-ring${titleSort === 'asc' ? ' active' : ''}`}
+              onClick={() => setTitleSort('asc')}
+            >
+              A → Z
+            </button>
+            <button
+              type="button"
+              className={`btn btn-outline-primary focus-ring${titleSort === 'desc' ? ' active' : ''}`}
+              onClick={() => setTitleSort('desc')}
+            >
+              Z → A
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div className="table-responsive shadow-sm rounded">
         <table className="table table-striped table-hover table-bordered mb-0 align-middle">
           <thead className="table-dark">
@@ -309,39 +379,56 @@ export function AdminBooksPage() {
               <th scope="col">ISBN</th>
               <th scope="col">Classification</th>
               <th scope="col">Category</th>
-              <th scope="col" className="text-end">Pages</th>
-              <th scope="col" className="text-end">Price</th>
-              <th scope="col" className="text-center">Actions</th>
+              <th scope="col" className="text-end">
+                Pages
+              </th>
+              <th scope="col" className="text-end">
+                Price
+              </th>
+              <th scope="col" className="text-center">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={9} className="text-center py-4 text-body-secondary">
+                <td
+                  colSpan={9}
+                  className="text-center py-4 text-body-secondary"
+                >
                   Loading…
                 </td>
               </tr>
             )}
             {!loading && books.length === 0 && (
               <tr>
-                <td colSpan={9} className="text-center py-4 text-body-secondary">
+                <td
+                  colSpan={9}
+                  className="text-center py-4 text-body-secondary"
+                >
                   No books found.
                 </td>
               </tr>
             )}
             {!loading &&
               books.map((b) => (
-                <tr key={b.bookID} className={editingId === b.bookID ? 'table-warning' : undefined}>
+                <tr
+                  key={b.bookID}
+                  className={
+                    editingId === b.bookID ? 'table-warning' : undefined
+                  }
+                >
                   <td>{b.title}</td>
                   <td>{b.author}</td>
                   <td>{b.publisher}</td>
-                  <td><code className="small">{b.isbn}</code></td>
+                  <td>
+                    <code className="small">{b.isbn}</code>
+                  </td>
                   <td>{b.classification}</td>
                   <td>{b.category}</td>
                   <td className="text-end">{b.pageCount}</td>
-                  <td className="text-end">
-                    ${b.price.toFixed(2)}
-                  </td>
+                  <td className="text-end">${b.price.toFixed(2)}</td>
                   <td className="text-center">
                     <div className="d-flex gap-1 justify-content-center">
                       <button
@@ -365,6 +452,46 @@ export function AdminBooksPage() {
           </tbody>
         </table>
       </div>
+
+      {!loading && !error && (
+        <nav
+          className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"
+          aria-label="Admin book pagination"
+        >
+          <p className="small text-body-secondary mb-0">
+            {totalCount === 0
+              ? 'No books in the catalog.'
+              : `Showing ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, totalCount)} of ${totalCount} books`}
+          </p>
+          <ul className="pagination mb-0">
+            <li className={`page-item${page <= 1 ? ' disabled' : ''}`}>
+              <button
+                type="button"
+                className="page-link focus-ring"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1}
+              >
+                Previous
+              </button>
+            </li>
+            <li className="page-item disabled">
+              <span className="page-link">
+                Page {page} / {totalPages}
+              </span>
+            </li>
+            <li className={`page-item${page >= totalPages ? ' disabled' : ''}`}>
+              <button
+                type="button"
+                className="page-link focus-ring"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages}
+              >
+                Next
+              </button>
+            </li>
+          </ul>
+        </nav>
+      )}
     </div>
   );
 }
