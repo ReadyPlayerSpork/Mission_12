@@ -56,6 +56,7 @@ export function AdminBooksPage() {
 
   // null = adding a new book; number = editing that bookID
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [addMode, setAddMode] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
   async function loadBooks() {
@@ -81,6 +82,7 @@ export function AdminBooksPage() {
   }, []);
 
   function startAdd() {
+    setAddMode(true);
     setEditingId(null);
     setForm(EMPTY_FORM);
     setFormError(null);
@@ -93,6 +95,7 @@ export function AdminBooksPage() {
   }
 
   function cancelForm() {
+    setAddMode(false);
     setEditingId(null);
     setForm(EMPTY_FORM);
     setFormError(null);
@@ -112,6 +115,7 @@ export function AdminBooksPage() {
       } else {
         await updateBook(formToBook(form, editingId));
       }
+      setAddMode(false);
       setEditingId(null);
       setForm(EMPTY_FORM);
       await loadBooks();
@@ -133,7 +137,7 @@ export function AdminBooksPage() {
   }
 
   // Determine if the add/edit panel should be open
-  const formOpen = editingId !== null || Object.values(form).some((v) => v !== '');
+  const formOpen = addMode || editingId !== null;
 
   return (
     <div className="container py-4">
