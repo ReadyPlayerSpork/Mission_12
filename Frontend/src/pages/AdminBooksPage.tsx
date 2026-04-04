@@ -295,18 +295,6 @@ export function AdminBooksPage() {
         </div>
       )}
 
-      {!formOpen && (
-        <div className="mb-3 text-end">
-          <button
-            type="button"
-            className="btn btn-primary focus-ring"
-            onClick={startAdd}
-          >
-            + Add book
-          </button>
-        </div>
-      )}
-
       <div className="table-responsive shadow-sm rounded">
         <table className="table table-striped table-hover table-bordered mb-0 align-middle">
           <thead className="table-dark">
