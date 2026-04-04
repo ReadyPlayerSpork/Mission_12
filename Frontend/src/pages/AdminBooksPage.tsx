@@ -132,7 +132,6 @@ export function AdminBooksPage() {
     }
   }
 
-  const showForm = editingId !== null || form !== EMPTY_FORM;
   // Determine if the add/edit panel should be open
   const formOpen = editingId !== null || Object.values(form).some((v) => v !== '');
 
