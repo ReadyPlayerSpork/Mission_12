@@ -1,0 +1,4 @@
+{
+    "appService.defaultWebAppToDeploy": "/subscriptions/c1096644-e737-4fe3-9a7c-5a9e58ebae93/resourceGroups/appsvc_windows_eastus/providers/Microsoft.Web/sites/Mission13-Backend",
+    "appService.deploySubpath": "Backend/mission_12_backend/publish"
+}
